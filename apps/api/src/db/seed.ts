@@ -21,7 +21,7 @@ import {
 } from "./schema.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DATASET_DIR = path.resolve(__dirname, "../../../../New folder");
+const DATASET_DIR = path.resolve(__dirname, "../../../../dataset");
 
 interface RawRestaurant {
   id: string;

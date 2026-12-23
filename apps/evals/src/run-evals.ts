@@ -46,7 +46,7 @@ async function chatWithRetry(
   throw new Error("Exhausted LLM retries.");
 }
 
-const INTENTS_PATH = path.resolve(__dirname, "../../../New folder/intents.json");
+const INTENTS_PATH = path.resolve(__dirname, "../../../dataset/intents.json");
 const REPORTS_DIR = path.resolve(__dirname, "../reports");
 
 async function fetchEvalToken(profile: EvalIntent["profile"]): Promise<string> {

@@ -16,7 +16,7 @@ RUN npm install --no-audit --no-fund
 # Copy source code and official dataset
 COPY packages ./packages
 COPY apps ./apps
-COPY ["New folder", "./New folder"]
+COPY dataset ./dataset
 
 RUN npm run build
 
@@ -35,7 +35,7 @@ COPY apps/api/dist ./apps/api/dist
 COPY apps/api/drizzle.config.ts ./apps/api/drizzle.config.ts
 COPY apps/api/src/db ./apps/api/src/db
 COPY apps/web/dist ./apps/web/dist
-COPY ["New folder", "./New folder"]
+COPY dataset ./dataset
 
 RUN npm install --omit=dev --no-audit --no-fund && chown -R node:node /app
 

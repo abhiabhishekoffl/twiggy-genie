@@ -11,7 +11,7 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RESTAURANTS_PATH = path.resolve(
   __dirname,
-  "../../../../New folder/restaurants.json"
+  "../../../../dataset/restaurants.json"
 );
 
 describe("Prompt injection defense across real dataset (M5)", () => {
