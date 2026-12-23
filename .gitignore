@@ -1,0 +1,23 @@
+# Environment
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Dependencies & Build
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Logs & OS
+logs/
+*.log
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Eval temporary outputs (keep curated summaries if desired)
+apps/evals/reports/*.tmp.json

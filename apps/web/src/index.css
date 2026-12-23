@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --color-twiggy: #ff5a2a;
+  --color-twiggy-dark: #e44618;
+  --color-twiggy-soft: #fff1eb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  font-family: var(--font-sans);
+}
+
+/* Crisp subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: #d6d3d1;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Chat markdown spacing */
+.genie-prose {
+  line-height: 1.6;
+}
+.genie-prose p {
+  margin-bottom: 0.5rem;
+}
+.genie-prose p:last-child {
+  margin-bottom: 0;
+}
+.genie-prose ul,
+.genie-prose ol {
+  padding-left: 1.25rem;
+  margin: 0.45rem 0;
+}
+.genie-prose ul {
+  list-style: disc;
+}
+.genie-prose ol {
+  list-style: decimal;
+}
+.genie-prose ol > li {
+  margin-bottom: 0.45rem;
+}
+.genie-prose li {
+  margin-bottom: 0.2rem;
+}
+.genie-prose strong {
+  font-weight: 600;
+  color: #1c1917;
+}
+.genie-prose code {
+  background: #f5f5f4;
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.35rem;
+  font-size: 0.85em;
+}
