@@ -29,6 +29,7 @@ interface CartState {
   setCart: (cart: CartDTO) => void;
   setPreview: (preview: OrderPreviewDTO | null) => void;
   clearError: () => void;
+  reset: () => void;
   addItem: (dishId: string, quantity?: number, replaceCart?: boolean) => Promise<boolean>;
   updateQuantity: (dishId: string, quantity: number) => Promise<void>;
   clearCart: () => Promise<void>;
@@ -53,6 +54,7 @@ export const useCartStore = create<CartState>((set) => ({
   setCart: (cart) => set({ cart, error: null }),
   setPreview: (preview) => set({ preview }),
   clearError: () => set({ error: null }),
+  reset: () => set({ cart: EMPTY_CART, preview: null, loading: false, error: null }),
 
   addItem: async (dishId, quantity = 1, replaceCart = false) => {
     set({ loading: true, error: null });

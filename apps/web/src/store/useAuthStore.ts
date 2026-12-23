@@ -7,6 +7,13 @@ import {
   type PreferenceMemoryDTO,
   type UserProfileDTO,
 } from "../api/client";
+import { useCartStore } from "./useCartStore";
+import { useOrderStore } from "./useOrderStore";
+
+function resetUserScopedStores() {
+  useCartStore.getState().reset();
+  useOrderStore.getState().reset();
+}
 
 interface AuthState {
   token: string | null;
@@ -59,8 +66,9 @@ export const useAuthStore = create<AuthState>((set) => ({
       method: "POST",
       body: JSON.stringify({ email, password }),
     });
+    resetUserScopedStores();
     setStoredToken(res.token);
-    set({ token: res.token, user: res.user, hydrated: true });
+    set({ token: res.token, user: res.user, preferences: null, hydrated: true });
     try {
       const prof = await apiRequest<{ preferences: PreferenceMemoryDTO }>("/api/profile");
       set({ preferences: prof.preferences });
@@ -74,6 +82,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       method: "POST",
       body: JSON.stringify(payload),
     });
+    resetUserScopedStores();
     setStoredToken(res.token);
     set({ token: res.token, user: res.user, preferences: null, hydrated: true });
   },
@@ -96,6 +105,7 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   logout: () => {
     setStoredToken(null);
+    resetUserScopedStores();
     set({ token: null, user: null, preferences: null });
   },
 }));

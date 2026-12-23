@@ -9,6 +9,7 @@ interface OrderState {
   upsertOrder: (order: OrderDTO) => void;
   placeOrder: (confirmationId: string, highValueConfirmed: boolean) => Promise<OrderDTO>;
   cancelOrder: (orderId: string, reason?: string) => Promise<OrderDTO>;
+  reset: () => void;
 }
 
 export const useOrderStore = create<OrderState>((set, get) => ({
@@ -58,4 +59,6 @@ export const useOrderStore = create<OrderState>((set, get) => ({
     get().upsertOrder(res.order);
     return res.order;
   },
+
+  reset: () => set({ orders: [], loading: false, error: null }),
 }));

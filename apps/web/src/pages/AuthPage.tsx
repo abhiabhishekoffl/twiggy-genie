@@ -226,7 +226,7 @@ export function AuthPage() {
                     </label>
                     <input
                       type="number"
-                      min={100}
+                      min={0}
                       max={50000}
                       value={budget}
                       onChange={(e) => setBudget(Number(e.target.value) || 500)}
