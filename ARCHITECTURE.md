@@ -145,3 +145,152 @@ Preserves exact dataset string primary keys (`R001`–`R120`, `D0001`–`D3000`)
 1. **Why `confirmation_id` lives in code:** Point to `confirmation.service.ts` + `orders.service.ts` (`FOR UPDATE`, `cart_hash`, `used_at`, `expires_at`, `UNIQUE` constraint).
 2. **How Genie decides Ask vs. Act:** Point to `system-prompt.ts` + `genie.service.ts` (ambiguity policy, `preview_order` gate, server-enforced `high_value_confirmed`).
 3. **Security bug caught during development:** In Phase 8, auditing the real 120-restaurant dataset revealed our initial injection detector caught only `5/8` descriptions — missing role-spoofing payloads (`R041`, `R096`, `R111`). We also caught that the LLM could theoretically emit `high_value_confirmed: true` on its own. Both were fixed in code and locked down with Vitest regression tests (`sanitization.test.ts` asserts `8/8` caught, `0` false positives).
+
+---
+
+## 8. Clickable Codebase Map (Verified Module Graph)
+
+Every box links directly to its source file on GitHub. _(Adapted and corrected from GitDiagram so Genie→`/mcp`, code-level guardrails on cart/preview/place, `sanitization.ts`, `eval-token.routes.ts`, `simulator.service.ts`, and direct SSE flows are shown accurately.)_
+
+```mermaid
+flowchart TD
+  subgraph group_web_app["Web App (apps/web)"]
+    node_app_shell["App shell<br/>[App.tsx]"]
+    node_sign_in["Sign-in<br/>[AuthPage.tsx]"]
+    node_restaurant_discovery["Explore & Cart Drawer<br/>[ExplorePage.tsx]"]
+    node_genie_chat["Genie chat<br/>[GeniePage.tsx]"]
+    node_user_profile_state["Auth store<br/>[useAuthStore.ts]"]
+    node_cart_state["Cart store<br/>[useCartStore.ts]"]
+    node_api_client["API client<br/>[client.ts]"]
+    node_event_stream["SSE streams<br/>[sse.ts]"]
+  end
+
+  subgraph group_discovery_chat["Discovery, Genie & MCP"]
+    node_catalog_routes["Catalog routes<br/>[catalog.routes.ts]"]
+    node_restaurant_search["Catalog & ETA<br/>[catalog.service.ts]"]
+    node_chat_turn_handler["Chat SSE handler<br/>[genie.routes.ts]"]
+    node_genie_orchestration["Genie orchestrator<br/>[genie.service.ts]"]
+    node_mcp_client["MCP HTTP client<br/>[mcp.client.ts]"]
+    node_mcp_server["MCP server (/mcp)<br/>[mcp.server.ts]"]
+  end
+
+  subgraph group_ordering["Ordering & Simulator"]
+    node_cart_routes["Cart routes<br/>[cart.routes.ts]"]
+    node_cart_service["Cart service<br/>[cart.service.ts]"]
+    node_order_routes["Order routes & SSE<br/>[orders.routes.ts]"]
+    node_order_confirmation["Order preview<br/>[confirmation.service.ts]"]
+    node_order_service["Order placement<br/>[orders.service.ts]"]
+    node_simulator["Lifecycle simulator<br/>[simulator.service.ts]"]
+  end
+
+  subgraph group_identity_persistence["Identity & Persistence"]
+    node_auth_routes["Auth routes<br/>[auth.routes.ts]"]
+    node_eval_token["Eval token contract<br/>[eval-token.routes.ts]"]
+    node_auth_service["Auth service<br/>[auth.service.ts]"]
+    node_auth_middleware["JWT middleware<br/>[auth.ts]"]
+    node_preferences_service["Preference memory<br/>[preferences.service.ts]"]
+    node_database_schema[("PostgreSQL schema<br/>[schema.ts]")]
+  end
+
+  subgraph group_safety["Shared Safety Layer (packages/shared)"]
+    node_dish_safety_guardrails["Diet / Allergen / ETA / Bill<br/>[guardrails.ts]"]
+    node_sanitization["Prompt-injection sanitizer<br/>[sanitization.ts]"]
+  end
+
+  node_customer(("Customer"))
+  node_ai_assistant{{"Claude / Cursor / Grader"}}
+
+  node_customer -->|"opens app"| node_app_shell
+  node_ai_assistant -->|"POST /api/eval/token"| node_eval_token
+  node_ai_assistant -->|"POST /mcp (Bearer)"| node_auth_middleware
+
+  node_app_shell --> node_sign_in
+  node_app_shell --> node_restaurant_discovery
+  node_app_shell --> node_genie_chat
+  node_user_profile_state --> node_api_client
+  node_cart_state --> node_api_client
+  node_restaurant_discovery --> node_api_client
+  node_genie_chat -->|"POST /api/genie/chat"| node_event_stream
+  node_app_shell -->|"GET /api/orders/stream"| node_event_stream
+
+  node_api_client --> node_auth_routes
+  node_api_client --> node_catalog_routes
+  node_api_client --> node_cart_routes
+  node_api_client --> node_order_routes
+  node_event_stream -->|"SSE chat"| node_chat_turn_handler
+  node_event_stream -->|"SSE order updates"| node_order_routes
+
+  node_auth_routes --> node_auth_service
+  node_eval_token --> node_auth_service
+  node_auth_service --> node_auth_middleware
+  node_auth_service --> node_database_schema
+  node_auth_middleware --> node_mcp_server
+
+  node_chat_turn_handler --> node_genie_orchestration
+  node_genie_orchestration --> node_mcp_client
+  node_mcp_client -->|"Real HTTP /mcp"| node_mcp_server
+  node_genie_orchestration --> node_preferences_service
+
+  node_catalog_routes --> node_restaurant_search
+  node_mcp_server --> node_restaurant_search
+  node_mcp_server --> node_cart_service
+  node_mcp_server --> node_order_confirmation
+  node_mcp_server --> node_order_service
+
+  node_cart_routes --> node_cart_service
+  node_order_routes --> node_order_confirmation
+  node_order_routes --> node_order_service
+
+  node_restaurant_search -->|"sanitizes merchant text"| node_sanitization
+  node_restaurant_search -->|"ETA & dish safety"| node_dish_safety_guardrails
+  node_cart_service -->|"blocks unsafe / closed"| node_dish_safety_guardrails
+  node_order_confirmation -->|"re-checks & cart_hash"| node_dish_safety_guardrails
+  node_order_service -->|"TOCTOU & ₹2000 gate"| node_dish_safety_guardrails
+
+  node_cart_service --> node_database_schema
+  node_order_confirmation --> node_database_schema
+  node_order_service --> node_database_schema
+  node_preferences_service --> node_database_schema
+  node_simulator -->|"advances status"| node_database_schema
+  node_simulator -->|"emits SSE events"| node_order_routes
+
+  click node_app_shell "https://github.com/abhiabhishekoffl/twiggy-genie/blob/main/apps/web/src/App.tsx"
+  click node_sign_in "https://github.com/abhiabhishekoffl/twiggy-genie/blob/main/apps/web/src/pages/AuthPage.tsx"
+  click node_restaurant_discovery "https://github.com/abhiabhishekoffl/twiggy-genie/blob/main/apps/web/src/pages/ExplorePage.tsx"
+  click node_genie_chat "https://github.com/abhiabhishekoffl/twiggy-genie/blob/main/apps/web/src/pages/GeniePage.tsx"
+  click node_user_profile_state "https://github.com/abhiabhishekoffl/twiggy-genie/blob/main/apps/web/src/store/useAuthStore.ts"
+  click node_cart_state "https://github.com/abhiabhishekoffl/twiggy-genie/blob/main/apps/web/src/store/useCartStore.ts"
+  click node_api_client "https://github.com/abhiabhishekoffl/twiggy-genie/blob/main/apps/web/src/api/client.ts"
+  click node_event_stream "https://github.com/abhiabhishekoffl/twiggy-genie/blob/main/apps/web/src/api/sse.ts"
+  click node_catalog_routes "https://github.com/abhiabhishekoffl/twiggy-genie/blob/main/apps/api/src/modules/catalog/catalog.routes.ts"
+  click node_restaurant_search "https://github.com/abhiabhishekoffl/twiggy-genie/blob/main/apps/api/src/modules/catalog/catalog.service.ts"
+  click node_chat_turn_handler "https://github.com/abhiabhishekoffl/twiggy-genie/blob/main/apps/api/src/modules/genie/genie.routes.ts"
+  click node_genie_orchestration "https://github.com/abhiabhishekoffl/twiggy-genie/blob/main/apps/api/src/modules/genie/genie.service.ts"
+  click node_mcp_client "https://github.com/abhiabhishekoffl/twiggy-genie/blob/main/apps/api/src/modules/genie/mcp.client.ts"
+  click node_mcp_server "https://github.com/abhiabhishekoffl/twiggy-genie/blob/main/apps/api/src/modules/mcp/mcp.server.ts"
+  click node_cart_routes "https://github.com/abhiabhishekoffl/twiggy-genie/blob/main/apps/api/src/modules/cart/cart.routes.ts"
+  click node_cart_service "https://github.com/abhiabhishekoffl/twiggy-genie/blob/main/apps/api/src/modules/cart/cart.service.ts"
+  click node_order_routes "https://github.com/abhiabhishekoffl/twiggy-genie/blob/main/apps/api/src/modules/orders/orders.routes.ts"
+  click node_order_confirmation "https://github.com/abhiabhishekoffl/twiggy-genie/blob/main/apps/api/src/modules/orders/confirmation.service.ts"
+  click node_order_service "https://github.com/abhiabhishekoffl/twiggy-genie/blob/main/apps/api/src/modules/orders/orders.service.ts"
+  click node_simulator "https://github.com/abhiabhishekoffl/twiggy-genie/blob/main/apps/api/src/modules/orders/simulator.service.ts"
+  click node_auth_routes "https://github.com/abhiabhishekoffl/twiggy-genie/blob/main/apps/api/src/modules/auth/auth.routes.ts"
+  click node_eval_token "https://github.com/abhiabhishekoffl/twiggy-genie/blob/main/apps/api/src/modules/auth/eval-token.routes.ts"
+  click node_auth_service "https://github.com/abhiabhishekoffl/twiggy-genie/blob/main/apps/api/src/modules/auth/auth.service.ts"
+  click node_auth_middleware "https://github.com/abhiabhishekoffl/twiggy-genie/blob/main/apps/api/src/middleware/auth.ts"
+  click node_preferences_service "https://github.com/abhiabhishekoffl/twiggy-genie/blob/main/apps/api/src/modules/preferences/preferences.service.ts"
+  click node_database_schema "https://github.com/abhiabhishekoffl/twiggy-genie/blob/main/apps/api/src/db/schema.ts"
+  click node_dish_safety_guardrails "https://github.com/abhiabhishekoffl/twiggy-genie/blob/main/packages/shared/src/guardrails.ts"
+  click node_sanitization "https://github.com/abhiabhishekoffl/twiggy-genie/blob/main/packages/shared/src/sanitization.ts"
+
+  classDef toneBlue fill:#dbeafe,stroke:#2563eb,stroke-width:1.5px,color:#172554
+  classDef toneAmber fill:#fef3c7,stroke:#d97706,stroke-width:1.5px,color:#78350f
+  classDef toneMint fill:#dcfce7,stroke:#16a34a,stroke-width:1.5px,color:#14532d
+  classDef toneRose fill:#ffe4e6,stroke:#e11d48,stroke-width:1.5px,color:#881337
+  classDef toneIndigo fill:#e0e7ff,stroke:#4f46e5,stroke-width:1.5px,color:#312e81
+  class node_app_shell,node_sign_in,node_restaurant_discovery,node_genie_chat,node_user_profile_state,node_cart_state,node_api_client,node_event_stream toneBlue
+  class node_catalog_routes,node_restaurant_search,node_chat_turn_handler,node_genie_orchestration,node_mcp_client,node_mcp_server toneAmber
+  class node_cart_routes,node_cart_service,node_order_routes,node_order_confirmation,node_order_service,node_simulator toneMint
+  class node_auth_routes,node_eval_token,node_auth_service,node_auth_middleware,node_preferences_service,node_database_schema toneRose
+  class node_dish_safety_guardrails,node_sanitization,node_customer,node_ai_assistant toneIndigo
+```
