@@ -413,5 +413,10 @@ Built solo for **India AI Open — Round 2 (AI Engineer: Build)** following a st
 ### License
 This project is licensed under the **MIT License** — feel free to learn from, fork, and build upon it with attribution.
 
-### Author
-@abhiabhishekoffl
+---
+
+## 👤 Author
+
+**Abhishek Kumar**  
+GitHub: [@abhiabhishekoffl](https://github.com/abhiabhishekoffl)  
+Built solo for **India AI Open — Round 2 (AI Engineer: Build)**
