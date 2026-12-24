@@ -25,6 +25,7 @@ interface CartState {
   preview: OrderPreviewDTO | null;
   loading: boolean;
   error: string | null;
+  errorCode: string | null;
   fetchCart: () => Promise<void>;
   setCart: (cart: CartDTO) => void;
   setPreview: (preview: OrderPreviewDTO | null) => void;
@@ -41,23 +42,24 @@ export const useCartStore = create<CartState>((set) => ({
   preview: null,
   loading: false,
   error: null,
+  errorCode: null,
 
   fetchCart: async () => {
     try {
       const cart = await apiRequest<CartDTO>("/api/cart");
-      set({ cart, error: null });
+      set({ cart, error: null, errorCode: null });
     } catch (err) {
-      if (err instanceof ApiError) set({ error: err.message });
+      if (err instanceof ApiError) set({ error: err.message, errorCode: err.code });
     }
   },
 
-  setCart: (cart) => set({ cart, error: null }),
+  setCart: (cart) => set({ cart, error: null, errorCode: null }),
   setPreview: (preview) => set({ preview }),
-  clearError: () => set({ error: null }),
-  reset: () => set({ cart: EMPTY_CART, preview: null, loading: false, error: null }),
+  clearError: () => set({ error: null, errorCode: null }),
+  reset: () => set({ cart: EMPTY_CART, preview: null, loading: false, error: null, errorCode: null }),
 
   addItem: async (dishId, quantity = 1, replaceCart = false) => {
-    set({ loading: true, error: null });
+    set({ loading: true, error: null, errorCode: null });
     try {
       const cart = await apiRequest<CartDTO>("/api/cart/items", {
         method: "POST",
@@ -67,7 +69,8 @@ export const useCartStore = create<CartState>((set) => ({
       return true;
     } catch (err) {
       const message = err instanceof Error ? err.message : "Could not add dish.";
-      set({ error: message, loading: false });
+      const code = err instanceof ApiError ? err.code : null;
+      set({ error: message, errorCode: code, loading: false });
       return false;
     }
   },
