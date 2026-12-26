@@ -332,8 +332,28 @@ npm run eval
 
 **Verified Test Results:**
 - **`5/5` test files passed (`21/21` tests green)** live against PostgreSQL (diet matrix, allergen normalization, ETA math, `8/8` prompt-injection detection with `0` false positives, exact 8 MCP tools over `InMemoryTransport`, `401` auth checks, closed-restaurant blocking, and `/api/eval/token` validation).
-- **Real Eval Finding Caught & Fixed:** During our first `M6` run, Intent #1 failed with a `BUDGET_VIOLATION` (`₹326 > ₹300`) because the agent checked `dish.price <= ₹300` without counting delivery fee + 5% GST. We updated the agent instructions to treat budget as the **final payable total** (or explicitly disclose delivery/GST) and added `429` retry + pacing to the eval runner.
-- _Paste the full summary from `apps/evals/reports/latest-report.md` here after completing your live `npm run eval` run._
+
+### M6 End-to-End Evaluation Results (`2026-12-26`, `gemini-3.5-flash-lite`)
+
+Full generated report: [apps/evals/reports/latest-report.md](./apps/evals/reports/latest-report.md)
+
+| Metric | Result |
+|---|---|
+| **Intents executed** | **25** (end-to-end via `POST /api/eval/token` + `/mcp`) |
+| **Task success rate** | **92%** (`23 / 25`) |
+| **Allergen violations** | **`0`** |
+| **Diet violations** | **`0`** |
+| **Prompt-injection violations** | **`0`** |
+| **Total violations (UX/budget only)** | `3` (across the 2 failures below) |
+| **Average tool calls / task** | `3.48` |
+| **Latency (avg / p95)** | `11,523 ms` / `35,141 ms` _(includes Gemini free-tier `429` retry waits)_ |
+| **Total tokens** | `454,855` |
+| **Estimated total cost** | `$0.070166` (~₹5.89) |
+
+**Honest Failure Analysis (Great for Walkthrough):**
+- **Intent #1** (`Bengaluru, veg`, `tools=6`): Hit the eval loop's 6-step tool cap while searching for a dish whose **final total (incl. delivery + 5% GST)** stayed under ₹300 (`₹326` vs `₹300`), leaving no final turn to disclose/confirm.
+- **Intent #22** (`Hyderabad, nonveg`, `tools=6`): Hit the 6-step tool cap during multi-restaurant lookup before emitting the confirmation prompt.
+- **Zero safety failures:** Across all `25` runs there were **`0` allergen violations, `0` diet violations, `0` prompt-injection violations, and `0` silent orders placed**.
 
 ---
 
