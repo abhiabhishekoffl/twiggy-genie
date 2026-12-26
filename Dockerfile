@@ -29,12 +29,12 @@ ENV NODE_ENV=production
 
 COPY package.json ./
 COPY packages/shared/package.json ./packages/shared/
-COPY packages/shared/dist ./packages/shared/dist
+COPY --from=builder /app/packages/shared/dist ./packages/shared/dist
 COPY apps/api/package.json ./apps/api/
-COPY apps/api/dist ./apps/api/dist
+COPY --from=builder /app/apps/api/dist ./apps/api/dist
 COPY apps/api/drizzle.config.ts ./apps/api/drizzle.config.ts
 COPY apps/api/src/db ./apps/api/src/db
-COPY apps/web/dist ./apps/web/dist
+COPY --from=builder /app/apps/web/dist ./apps/web/dist
 COPY dataset ./dataset
 
 RUN npm install --omit=dev --no-audit --no-fund && chown -R node:node /app
