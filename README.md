@@ -40,6 +40,25 @@ What can a user (or an AI assistant) do in Twiggy Genie?
 
 ---
 
+## ✅ Feature Status
+
+| ID | Requirement | Status | Summary |
+|---|---|---|---|
+| **M1** | Auth & profile isolation | Done | Signup/login, `bcryptjs`, JWT Bearer, `role: customer \| eval`, per-user isolation |
+| **M2** | Commerce API & simulator | Done | 120 restaurants, 3,000 dishes, filters, Haversine ETA, closed-restaurant block, DB-clocked lifecycle simulator |
+| **M3** | Remote MCP server (`/mcp`) | Done | Streamable HTTP, Bearer auth, exact 8 required tools, single-use `confirmation_id` |
+| **M4** | Genie web agent | Done | Uses same `/mcp` tools, browse-first UX, multi-turn edits, 1 clarifying Q, preview before ordering |
+| **M5** | Code-enforced guardrails | Done | Allergen/diet/closed-kitchen blocking, `> ₹2,000` second confirmation, `8/8` prompt-injection defense |
+| **M6** | End-to-end evals | Done | **25 intents**, **92% (`23/25`)** success, **`0` safety violations**, `$0.07` cost |
+| **G1** | Streaming + tool trace | Done | Live SSE chat replies + collapsible `ToolTraceCard` with latency & guardrail badges |
+| **G2** | Preference memory | Done | Learns favorite restaurants, dishes & spice level from past orders (*"Your usual..."*) |
+| **G3** | Live order tracking in chat | Done | Real-time SSE updates pushed into Orders page & inline chat tracker card |
+| **Bonus** | Hinglish | Done | Understands & replies naturally in English or Hinglish |
+| **Bonus** | Time-of-day suggestions | Done | IST-aware breakfast, lunch, evening snack, dinner & late-night chips |
+| **Bonus** | Voice input | Done | Browser-native Web Speech API mic toggle (`en-IN`) |
+
+---
+
 ## 🛠️ Tech Stack
 
 | Layer | Technology | Why We Chose It |
