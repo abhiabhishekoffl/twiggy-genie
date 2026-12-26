@@ -16,7 +16,7 @@
 > **Twiggy Genie solves this by putting every safety rule directly inside backend code** — not just inside the AI prompt. Whether you order from Twiggy's own web chat (**Genie**) or connect an external AI app like **Claude Desktop**, **Cursor**, or **MCP Inspector**, the app keeps your food safe, accurate, and confirmed every single time.
 
 - **GitHub Repository:** https://github.com/abhiabhishekoffl/twiggy-genie
-- **Live App URL:** `https://<your-deployed-app-url>` _(replace after deploying to Render)_
+- **Live App URL:** https://twiggy-genie-5z60.onrender.com
 - **Architecture Deep Dive:** [ARCHITECTURE.md](./ARCHITECTURE.md)
 
 ---
@@ -180,7 +180,7 @@ Connect any MCP client with:
 {
   "mcpServers": {
     "twiggy-genie": {
-      "url": "https://<your-deployed-app-url>/mcp",
+      "url": "https://twiggy-genie-5z60.onrender.com/mcp",
       "headers": {
         "Authorization": "Bearer <your-token>"
       }
@@ -191,7 +191,7 @@ Connect any MCP client with:
 
 Or run **MCP Inspector**:
 ```bash
-npx @modelcontextprotocol/inspector --transport http --server-url "https://<your-deployed-app-url>/mcp"
+npx @modelcontextprotocol/inspector --transport http --server-url "https://twiggy-genie-5z60.onrender.com/mcp"
 ```
 
 | # | MCP Tool Name | What It Does |
